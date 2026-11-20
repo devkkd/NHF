@@ -49,17 +49,24 @@ export async function apiFetch(
         ] = "application/json";
       }
 
+      const fetchOpts = {
+        credentials: "include",
+        ...opts,
+        headers,
+      };
+
+      if (
+        typeof window === "undefined" &&
+        !fetchOpts.cache &&
+        !fetchOpts.next
+      ) {
+        fetchOpts.cache = "no-store";
+      }
+
       const res =
         await fetch(
           `${BASE}${path}`,
-          {
-            credentials:
-              "include",
-
-            ...opts,
-
-            headers,
-          }
+          fetchOpts
         );
 
       const data =
@@ -171,10 +178,14 @@ export async function getAllCategories() {
       "/categories"
     );
 
-  return (
-    res.data?.data
-      ?.categories ?? []
-  );
+  const raw =
+    res.data?.data?.categories ??
+    res.data?.categories ??
+    (Array.isArray(res.data?.data) ? res.data.data : null) ??
+    (Array.isArray(res.data) ? res.data : null) ??
+    [];
+
+  return raw;
 }
 
 
@@ -239,10 +250,14 @@ export async function getCategoryTree() {
       "/categories?tree=true"
     );
 
-  return (
-    res.data?.data
-      ?.categories ?? []
-  );
+  const raw =
+    res.data?.data?.categories ??
+    res.data?.categories ??
+    (Array.isArray(res.data?.data) ? res.data.data : null) ??
+    (Array.isArray(res.data) ? res.data : null) ??
+    [];
+
+  return raw;
 }
 
 

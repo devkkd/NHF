@@ -2,9 +2,13 @@ import Image from "next/image";
 
 import {
   getCategoryTree,
+  getAllCategories,
 } from "@/lib/api";
 
 import CollectionGrid from "./CollectionGrid";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata = {
   title:
@@ -17,13 +21,21 @@ export default async function CollectionPage() {
   try {
     categories =
       await getCategoryTree();
+
+    if (!Array.isArray(categories) || categories.length === 0) {
+      categories = await getAllCategories();
+    }
   } catch (error) {
     console.error(
       "Collection categories error:",
       error
     );
 
-    categories = [];
+    try {
+      categories = await getAllCategories();
+    } catch {
+      categories = [];
+    }
   }
 
   /*
@@ -35,10 +47,11 @@ export default async function CollectionPage() {
    */
 
   categories = (
-    categories || []
+    Array.isArray(categories) ? categories : []
   )
     .filter(
       (category) =>
+        category &&
         !category.parent &&
         category.isActive !== false
     )

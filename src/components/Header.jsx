@@ -87,6 +87,104 @@ const SOLID_FG =
 
 
 // ======================================================
+// FALLBACK COLLECTIONS (Used while API is loading or offline)
+// ======================================================
+
+const FALLBACK_COLLECTIONS = [
+  {
+    _id: "fb-1",
+    name: "Kantha Bedcovers",
+    slug: "kantha-bedcovers",
+    image: "/images/category/1.png",
+    children: [
+      { _id: "fb-1-1", name: "Cotton Kantha Bedcovers", slug: "cotton-kantha-bedcovers" },
+      { _id: "fb-1-2", name: "Silk Kantha Bedcovers", slug: "silk-kantha-bedcovers" },
+      { _id: "fb-1-3", name: "Vintage Kantha Bedcovers", slug: "vintage-kantha-bedcovers" },
+    ],
+  },
+  {
+    _id: "fb-2",
+    name: "Quilts",
+    slug: "quilts",
+    image: "/images/category/2.png",
+    children: [
+      { _id: "fb-2-1", name: "Jaipuri Razai", slug: "jaipuri-razai" },
+      { _id: "fb-2-2", name: "Cotton Quilts", slug: "cotton-quilts" },
+      { _id: "fb-2-3", name: "Reversible Quilts", slug: "reversible-quilts" },
+    ],
+  },
+  {
+    _id: "fb-3",
+    name: "Bedsheets",
+    slug: "bedsheets",
+    image: "/images/category/3.png",
+    children: [
+      { _id: "fb-3-1", name: "Hand Block Printed Bedsheets", slug: "hand-block-percale-printed-bedsheet" },
+      { _id: "fb-3-2", name: "Fitted Bedsheets", slug: "fitted-bedsheets" },
+      { _id: "fb-3-3", name: "Flat Bedsheets", slug: "flat-bedsheets" },
+    ],
+  },
+  {
+    _id: "fb-4",
+    name: "Jackets",
+    slug: "jackets-bathrobes",
+    image: "/images/category/4.png",
+    children: [
+      { _id: "fb-4-1", name: "Quilted Jackets", slug: "quilted-jackets" },
+      { _id: "fb-4-2", name: "Cotton Bathrobes", slug: "cotton-bathrobes" },
+    ],
+  },
+  {
+    _id: "fb-5",
+    name: "Bags & Pouches",
+    slug: "bags-pouches",
+    image: "/images/category/5.png",
+    children: [
+      { _id: "fb-5-1", name: "Tote Bags", slug: "tote-bags" },
+      { _id: "fb-5-2", name: "Cosmetic Pouches", slug: "cosmetic-pouches" },
+    ],
+  },
+  {
+    _id: "fb-6",
+    name: "Kaftans",
+    slug: "kaftans",
+    image: "/images/category/7.png",
+    children: [
+      { _id: "fb-6-1", name: "Short Kaftans", slug: "short-kaftans" },
+      { _id: "fb-6-2", name: "Long Kaftans", slug: "long-kaftans" },
+    ],
+  },
+  {
+    _id: "fb-7",
+    name: "Cushion Covers",
+    slug: "cushion-covers",
+    image: "/images/category/10.png",
+    children: [
+      { _id: "fb-7-1", name: "Embroidered Cushion Covers", slug: "embroidered-cushion-covers" },
+      { _id: "fb-7-2", name: "Block Printed Cushion Covers", slug: "block-printed-cushion-covers" },
+    ],
+  },
+  {
+    _id: "fb-8",
+    name: "Dohar",
+    slug: "dohar",
+    image: "/images/category/8.png",
+    children: [
+      { _id: "fb-8-1", name: "Single Dohar", slug: "single-dohar" },
+      { _id: "fb-8-2", name: "Double Dohar", slug: "double-dohar" },
+    ],
+  },
+  {
+    _id: "fb-9",
+    name: "Throws / Gudri",
+    slug: "throws-gudri",
+    image: "/images/category/9.png",
+    children: [],
+  },
+];
+
+
+// ======================================================
 // HEADER
 // ======================================================
 
@@ -150,16 +248,111 @@ export default function Header() {
   const isSolid =
     !isHome || scrolled;
 
+  // ====================================================
+  // COLLECTION HOVER & CATEGORY TREE STATES
+  // ====================================================
+
+  const [categoryTree, setCategoryTree] = useState(FALLBACK_COLLECTIONS);
+  const [activeCategory, setActiveCategory] = useState(FALLBACK_COLLECTIONS[0] || null);
+  const [isCollectionOpen, setIsCollectionOpen] = useState(false);
+  const [mobileCollectionOpen, setMobileCollectionOpen] = useState(false);
+  const [mobileCatOpen, setMobileCatOpen] = useState(null);
+  const collectionTimeoutRef = useRef(null);
+
+  const handleCollectionEnter = () => {
+    if (collectionTimeoutRef.current) {
+      clearTimeout(collectionTimeoutRef.current);
+      collectionTimeoutRef.current = null;
+    }
+    setIsCollectionOpen(true);
+    if (!activeCategory && categoryTree.length > 0) {
+      setActiveCategory(categoryTree[0]);
+    }
+  };
+
+  const handleCollectionLeave = () => {
+    collectionTimeoutRef.current = setTimeout(() => {
+      setIsCollectionOpen(false);
+    }, 180);
+  };
 
   // ====================================================
-  // CLOSE MOBILE MENU ON ROUTE CHANGE
+  // CLOSE MENUS ON ROUTE CHANGE
   // ====================================================
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMenuOpen(false);
+    setIsCollectionOpen(false);
+    setMobileCollectionOpen(false);
   }, [
     pathname,
   ]);
+
+  // ====================================================
+  // FETCH DYNAMIC CATEGORY TREE
+  // ====================================================
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadCategoryTree = async () => {
+      try {
+        const apiBase = (
+          process.env.NEXT_PUBLIC_API_URL ||
+          "http://localhost:5001/api/v1"
+        ).replace(/\/$/, "");
+
+        const res = await fetch(`${apiBase}/categories?tree=true`, {
+          headers: {
+            Accept: "application/json",
+          },
+        });
+
+        if (!res.ok) {
+          return;
+        }
+
+        const json = await res.json();
+        const raw =
+          json?.data?.categories ||
+          json?.categories ||
+          (Array.isArray(json?.data) ? json.data : []) ||
+          [];
+
+        const validParents = Array.isArray(raw)
+          ? raw
+              .filter((c) => c && !c.parent && c.isActive !== false)
+              .sort(
+                (a, b) =>
+                  Number(a.sortOrder || 0) - Number(b.sortOrder || 0)
+              )
+          : [];
+
+        if (mounted && validParents.length > 0) {
+          setCategoryTree(validParents);
+          setActiveCategory((prev) => {
+            if (!prev) return validParents[0];
+            const found = validParents.find(
+              (p) => String(p._id) === String(prev._id) || p.slug === prev.slug
+            );
+            return found || validParents[0];
+          });
+        }
+      } catch (err) {
+        console.error("HEADER CATEGORY TREE FETCH ERROR:", err);
+      }
+    };
+
+    loadCategoryTree();
+
+    return () => {
+      mounted = false;
+      if (collectionTimeoutRef.current) {
+        clearTimeout(collectionTimeoutRef.current);
+      }
+    };
+  }, []);
 
 
   // ====================================================
@@ -466,6 +659,7 @@ export default function Header() {
     if (
       !search.trim()
     ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults([]);
       setShowResults(false);
 
@@ -1121,32 +1315,305 @@ style={{
         ================================================== */}
 
         <nav
-          className={`hidden lg:flex w-full items-center justify-center gap-6 xl:gap-8 py-3 px-10 transition-all duration-300 ${
+          className={`hidden lg:flex w-full items-center justify-center gap-6 xl:gap-8 py-3 px-10 transition-all duration-300 relative ${
             isSolid
               ? ""
               : "bg-black/20 backdrop-blur-[2px]"
           }`}
         >
-          {navLinks.map(
-            (
-              link
-            ) => (
+          {navLinks.map((link) => {
+            if (link.label === "Collection") {
+              return (
+                <div
+                  key={link.href}
+                  className="relative flex items-center"
+                  onMouseEnter={handleCollectionEnter}
+                  onMouseLeave={handleCollectionLeave}
+                >
+                  <Link
+                    href={link.href}
+                    className={`${navLinkClass(link.href)} flex items-center gap-1.5`}
+                    onClick={() => setIsCollectionOpen(false)}
+                  >
+                    {link.label}
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className={`transition-transform duration-200 opacity-80 ${
+                        isCollectionOpen ? "rotate-180" : ""
+                      }`}
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </Link>
+                </div>
+              );
+            }
+
+            return (
               <Link
-                key={
-                  link.href
-                }
-                href={
-                  link.href
-                }
-                className={navLinkClass(
-                  link.href
-                )}
+                key={link.href}
+                href={link.href}
+                className={navLinkClass(link.href)}
               >
-                {
-                  link.label
-                }
+                {link.label}
               </Link>
-            )
+            );
+          })}
+
+          {/* ==================================================
+              COLLECTION HOVER MEGA DROPDOWN (DYNAMIC CATEGORY + SUBCATEGORY)
+          ================================================== */}
+          {isCollectionOpen && categoryTree.length > 0 && (
+            <div
+              className="absolute top-full left-1/2 -translate-x-1/2 pt-2.5 z-50 w-[880px] max-w-[calc(100vw-48px)] animate-in fade-in duration-200"
+              onMouseEnter={handleCollectionEnter}
+              onMouseLeave={handleCollectionLeave}
+            >
+              <div className="bg-[#fdfdf4] text-[#234D35] rounded-2xl shadow-[0_24px_50px_-12px_rgba(23,58,39,0.22)] border border-[#234D35]/15 overflow-hidden flex flex-col transition-all duration-200">
+                {/* Header bar */}
+                <div className="px-6 py-3 bg-[#f6f8ec] border-b border-[#234D35]/10 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#8a9071]" />
+                    <span className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#8a9071] font-['Mona_Sans',var(--font-inter),sans-serif]">
+                      Collections Catalog
+                    </span>
+                  </div>
+                  <Link
+                    href="/collection"
+                    onClick={() => setIsCollectionOpen(false)}
+                    className="text-[12px] font-medium tracking-wider text-[#234D35] hover:text-[#8a9071] flex items-center gap-1.5 transition-colors group font-['Mona_Sans',var(--font-inter),sans-serif]"
+                  >
+                    <span className="border-b border-[#234D35]/25 group-hover:border-[#8a9071]">View All Collections</span>
+                    <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+                  </Link>
+                </div>
+
+                {/* Two Columns Body: Categories on left, Subcategories on right */}
+                <div className="flex min-h-[360px] max-h-[470px]">
+                  {/* Left Column: Categories List */}
+                  <div className="w-[280px] shrink-0 border-r border-[#234D35]/10 p-3 overflow-y-auto bg-[#faf8f5]/80">
+                    <div className="text-[10px] font-semibold text-[#8a9071] uppercase tracking-[0.2em] px-3 pb-2 pt-1 font-['Mona_Sans',var(--font-inter),sans-serif]">
+                      Categories ({categoryTree.length})
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      {categoryTree.map((cat) => {
+                        const isCatActive =
+                          activeCategory?._id === cat._id ||
+                          activeCategory?.slug === cat.slug;
+                        const subCount = cat.children?.length || 0;
+
+                        return (
+                          <Link
+                            key={cat._id || cat.slug}
+                            href={`/${cat.slug}`}
+                            onMouseEnter={() => setActiveCategory(cat)}
+                            onClick={() => setIsCollectionOpen(false)}
+                            className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-150 cursor-pointer text-[14px] tracking-[0.06em] uppercase font-['Tobias',var(--font-cormorant),Georgia,serif] ${
+                              isCatActive
+                                ? "bg-[#234D35] text-[#fdfdf4] shadow-sm font-medium"
+                                : "text-[#234D35]/85 hover:text-[#234D35] hover:bg-[#234D35]/8"
+                            }`}
+                          >
+                            <span className="truncate pr-2">{cat.name}</span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {subCount > 0 && (
+                                <span
+                                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full font-['Mona_Sans',var(--font-inter),sans-serif] ${
+                                    isCatActive
+                                      ? "bg-white/20 text-[#fdfdf4]"
+                                      : "bg-[#234D35]/10 text-[#8a9071]"
+                                  }`}
+                                >
+                                  {subCount}
+                                </span>
+                              )}
+                              <svg
+                                className={`w-3.5 h-3.5 transition-transform ${
+                                  isCatActive
+                                    ? "text-[#fdfdf4] translate-x-0.5"
+                                    : "text-[#8a9071]"
+                                }`}
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="2"
+                                  d="m9 5 7 7-7 7"
+                                />
+                              </svg>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Right Column: Subcategories & Info */}
+                  <div className="flex-1 p-6 flex flex-col justify-between overflow-y-auto bg-white/60">
+                    {activeCategory ? (
+                      <div className="flex flex-col h-full justify-between">
+                        <div>
+                          {/* Active Category Header */}
+                          <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#234D35]/10">
+                            <div>
+                              <h4 className="text-[20px] font-normal text-[#234D35] tracking-wide uppercase font-['Tobias',var(--font-cormorant),Georgia,serif]">
+                                {activeCategory.name}
+                              </h4>
+                              <p className="text-[11px] text-[#8a9071] mt-0.5 font-medium tracking-wider uppercase font-['Mona_Sans',var(--font-inter),sans-serif]">
+                                {activeCategory.children &&
+                                activeCategory.children.length > 0
+                                  ? `${activeCategory.children.length} subcategories available`
+                                  : "Curated handcrafted pieces"}
+                              </p>
+                            </div>
+                            <Link
+                              href={`/${activeCategory.slug}`}
+                              onClick={() => setIsCollectionOpen(false)}
+                              className="text-[11px] font-semibold text-[#234D35] hover:text-[#8a9071] transition-colors flex items-center gap-1 uppercase tracking-[0.16em] group font-['Mona_Sans',var(--font-inter),sans-serif]"
+                            >
+                              <span className="border-b border-[#234D35]/25 group-hover:border-[#8a9071]">
+                                Explore All {activeCategory.name}
+                              </span>
+                              <span className="group-hover:translate-x-1 transition-transform">→</span>
+                            </Link>
+                          </div>
+
+                          {/* Subcategories grid */}
+                          {activeCategory.children &&
+                          activeCategory.children.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-2.5">
+                              {activeCategory.children.map((sub) => (
+                                <Link
+                                  key={sub._id || sub.slug}
+                                  href={`/${sub.slug}`}
+                                  onClick={() => setIsCollectionOpen(false)}
+                                  className="flex items-center justify-between p-2.5 rounded-xl bg-[#faf8f5] hover:bg-[#234D35] border border-[#234D35]/10 hover:border-[#234D35] transition-all duration-200 group shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-md"
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    {sub.image ? (
+                                      <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-[#234D35]/15 bg-[#ecefdd]">
+                                        <img
+                                          src={sub.image}
+                                          alt={sub.name}
+                                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        />
+                                      </div>
+                                    ) : (
+                                      <div className="w-7 h-7 rounded-lg bg-[#234D35]/8 group-hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors">
+                                        <svg
+                                          className="w-3.5 h-3.5 text-[#234D35] group-hover:text-[#fdfdf4] transition-colors"
+                                          viewBox="0 0 24 24"
+                                          fill="currentColor"
+                                        >
+                                          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+                                        </svg>
+                                      </div>
+                                    )}
+                                    <span className="text-[13px] font-medium text-[#2c2c2c] group-hover:text-[#fdfdf4] transition-colors truncate font-['Mona_Sans',var(--font-inter),sans-serif]">
+                                      {sub.name}
+                                    </span>
+                                  </div>
+                                  <svg
+                                    className="w-3.5 h-3.5 text-[#8a9071] group-hover:text-[#fdfdf4] group-hover:translate-x-1 transition-all shrink-0 ml-2"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth="2"
+                                      d="m9 5 7 7-7 7"
+                                    />
+                                  </svg>
+                                </Link>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="py-10 flex flex-col items-center justify-center text-center px-4">
+                              <p className="text-[14px] text-gray-600 mb-3 font-normal font-['Mona_Sans',var(--font-inter),sans-serif]">
+                                Discover our premium handcrafted {activeCategory.name} products.
+                              </p>
+                              <Link
+                                href={`/${activeCategory.slug}`}
+                                onClick={() => setIsCollectionOpen(false)}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#234D35] text-[#fdfdf4] text-[11px] font-semibold uppercase tracking-wider hover:bg-[#173A27] transition-colors shadow-sm font-['Mona_Sans',var(--font-inter),sans-serif]"
+                              >
+                                <span>Browse Products</span>
+                                <span>→</span>
+                              </Link>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Bottom Feature Card if category has image */}
+                        {activeCategory.image && (
+                          <div className="mt-4 pt-3.5 border-t border-[#234D35]/10">
+                            <Link
+                              href={`/${activeCategory.slug}`}
+                              onClick={() => setIsCollectionOpen(false)}
+                              className="p-3 rounded-xl bg-gradient-to-r from-[#f4f2ea] to-[#faf8f5] border border-[#234D35]/12 hover:border-[#234D35]/30 transition-all duration-200 flex items-center justify-between group shadow-xs"
+                            >
+                              <div className="flex items-center gap-3.5">
+                                <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-[#234D35]/15 bg-[#ecefdd]">
+                                  <img
+                                    src={activeCategory.image}
+                                    alt={activeCategory.name}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                </div>
+                                <div>
+                                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a9071] font-['Mona_Sans',var(--font-inter),sans-serif] block">
+                                    Featured Collection
+                                  </span>
+                                  <h5 className="text-[15px] font-normal text-[#234D35] uppercase font-['Tobias',var(--font-cormorant),Georgia,serif] tracking-wide mt-0.5">
+                                    {activeCategory.name}
+                                  </h5>
+                                </div>
+                              </div>
+                              <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#234D35] text-[#fdfdf4] text-[11px] font-semibold tracking-wider uppercase group-hover:bg-[#173A27] transition-colors shadow-xs font-['Mona_Sans',var(--font-inter),sans-serif]">
+                                <span>Shop Now</span>
+                                <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+                              </div>
+                            </Link>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center h-full text-sm text-gray-500 font-['Mona_Sans',var(--font-inter),sans-serif]">
+                        Hover over a category on the left to see subcategories.
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Footer bar */}
+                <div className="px-6 py-2.5 bg-[#f6f8ec] border-t border-[#234D35]/10 flex items-center justify-between text-xs">
+                  <span className="text-[11px] text-[#8a9071] font-medium tracking-wider uppercase font-['Mona_Sans',var(--font-inter),sans-serif]">
+                    Handcrafted Luxury • Jaipur Heritage • Pure Cotton & Natural Fabrics
+                  </span>
+                  <Link
+                    href="/collection"
+                    onClick={() => setIsCollectionOpen(false)}
+                    className="text-[12px] font-semibold tracking-wider uppercase text-[#234D35] hover:text-[#8a9071] transition-colors flex items-center gap-1 group font-['Mona_Sans',var(--font-inter),sans-serif]"
+                  >
+                    <span className="border-b border-[#234D35]/25 group-hover:border-[#8a9071]">Explore Entire Catalog</span>
+                    <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
           )}
         </nav>
 
@@ -1274,38 +1741,158 @@ style={{
 
             {/* NAV LINKS */}
 
-            {navLinks.map(
-              (
-                link
-              ) => (
+            {navLinks.map((link) => {
+              if (link.label === "Collection") {
+                return (
+                  <div key={link.href} className="flex flex-col border-b border-current/10 pb-2">
+                    <div className="flex items-center justify-between py-1">
+                      <Link
+                        href={link.href}
+                        className={`text-[14px] tracking-[0.15em] uppercase font-semibold transition-colors ${
+                          isSolid
+                            ? isActiveLink(link.href)
+                              ? "text-[#8a9071] border-b border-[#8a9071] pb-1 w-fit"
+                              : "text-[#8a9071] hover:text-[#6f7459]"
+                            : "text-white hover:text-white/70"
+                        }`}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+
+                      <button
+                        type="button"
+                        aria-label="Toggle Collections"
+                        onClick={() => setMobileCollectionOpen((prev) => !prev)}
+                        className={`p-1.5 transition-colors ${
+                          isSolid ? "text-[#8a9071]" : "text-white"
+                        }`}
+                      >
+                        <svg
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            mobileCollectionOpen ? "rotate-180" : ""
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="m19 9-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+
+                    {/* Mobile Collections & Subcategories Accordion */}
+                    {mobileCollectionOpen && categoryTree.length > 0 && (
+                      <div className={`mt-2 pl-3 flex flex-col gap-2 border-l-2 ${
+                        isSolid ? "border-[#8a9071]/30" : "border-white/30"
+                      }`}>
+                        {categoryTree.map((cat) => (
+                          <div key={cat._id || cat.slug} className="flex flex-col">
+                            <div className="flex items-center justify-between py-1">
+                              <Link
+                                href={`/${cat.slug}`}
+                                onClick={() => setMenuOpen(false)}
+                                className={`text-[13px] font-medium tracking-wide uppercase ${
+                                  isSolid
+                                    ? "text-[#234D35] hover:text-[#8a9071]"
+                                    : "text-white/90 hover:text-white"
+                                }`}
+                              >
+                                {cat.name}
+                              </Link>
+
+                              {cat.children && cat.children.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setMobileCatOpen((prev) =>
+                                      prev === (cat._id || cat.slug) ? null : (cat._id || cat.slug)
+                                    )
+                                  }
+                                  className={`p-1 ${
+                                    isSolid ? "text-[#8a9071]" : "text-white/80"
+                                  }`}
+                                >
+                                  <svg
+                                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                      mobileCatOpen === (cat._id || cat.slug) ? "rotate-180" : ""
+                                    }`}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth="2"
+                                      d="m19 9-7 7-7-7"
+                                    />
+                                  </svg>
+                                </button>
+                              )}
+                            </div>
+
+                            {/* Subcategories */}
+                            {mobileCatOpen === (cat._id || cat.slug) &&
+                              cat.children &&
+                              cat.children.length > 0 && (
+                                <div className="pl-3 py-1 flex flex-col gap-1.5 border-l border-current/20">
+                                  {cat.children.map((sub) => (
+                                    <Link
+                                      key={sub._id || sub.slug}
+                                      href={`/${sub.slug}`}
+                                      onClick={() => setMenuOpen(false)}
+                                      className={`text-[12px] py-0.5 tracking-normal ${
+                                        isSolid
+                                          ? "text-gray-600 hover:text-[#234D35]"
+                                          : "text-white/70 hover:text-white"
+                                      }`}
+                                    >
+                                      {sub.name}
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
+                          </div>
+                        ))}
+
+                        <Link
+                          href="/collection"
+                          onClick={() => setMenuOpen(false)}
+                          className={`text-[12px] font-bold uppercase tracking-wider py-1.5 ${
+                            isSolid ? "text-[#234D35] underline" : "text-white underline"
+                          }`}
+                        >
+                          View All Collections →
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
                 <Link
-                  key={
-                    link.href
-                  }
-                  href={
-                    link.href
-                  }
+                  key={link.href}
+                  href={link.href}
                   className={`text-[14px] tracking-[0.15em] uppercase font-semibold transition-colors ${
                     isSolid
-                      ? isActiveLink(
-                          link.href
-                        )
+                      ? isActiveLink(link.href)
                         ? "text-[#8a9071] border-b border-[#8a9071] pb-1 w-fit"
                         : "text-[#8a9071] hover:text-[#6f7459]"
                       : "text-white hover:text-white/70"
                   }`}
-                  onClick={() =>
-                    setMenuOpen(
-                      false
-                    )
-                  }
+                  onClick={() => setMenuOpen(false)}
                 >
-                  {
-                    link.label
-                  }
+                  {link.label}
                 </Link>
-              )
-            )}
+              );
+            })}
 
           </div>
         )}

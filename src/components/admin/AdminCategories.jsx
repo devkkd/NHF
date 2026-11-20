@@ -25,7 +25,7 @@ import { apiFetch } from "@/lib/adminApi";
 import AdminShell from "@/components/admin/AdminShell";
 import ImageUploader from "@/components/admin/ImageUploader";
 
-const LIMIT = 20;
+const LIMIT = 500;
 
 const EMPTY_FORM = {
   name: "",
@@ -378,10 +378,12 @@ export default function AdminCategories() {
         "create"
       );
 
+      const existingChildren = getChildren(parentId);
+
       setForm({
         ...EMPTY_FORM,
         parent: parentId,
-        sortOrder: 1,
+        sortOrder: (existingChildren?.length || 0) + 1,
       });
 
       setFormError("");

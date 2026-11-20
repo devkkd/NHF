@@ -18,7 +18,7 @@ const paginate = (
       Number(limit) || 50,
       1
     ),
-    100
+    1000
   );
 
   return {
@@ -667,15 +667,31 @@ export const createCategory =
          CREATE
       ================================================= */
 
+      const baseSlug = normalizeSlug(name);
+      let uniqueSlug = baseSlug;
+
+      let existingCategory = await Category.findOne({ slug: uniqueSlug });
+      if (existingCategory) {
+        if (parentCategory) {
+          const parentSlug = normalizeSlug(parentCategory.name);
+          uniqueSlug = `${parentSlug}-${baseSlug}`;
+          existingCategory = await Category.findOne({ slug: uniqueSlug });
+        }
+        let counter = 1;
+        while (existingCategory) {
+          uniqueSlug = `${baseSlug}-${counter}`;
+          existingCategory = await Category.findOne({ slug: uniqueSlug });
+          counter++;
+        }
+      }
+
       const category =
         await Category.create({
           name:
             name.trim(),
 
           slug:
-            normalizeSlug(
-              name
-            ),
+            uniqueSlug,
 
           description:
             description?.trim() ||
