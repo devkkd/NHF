@@ -149,8 +149,8 @@ const styles = `
     max-width: 80px;
   }
 
-  .img-wrap-side:first-child { justify-self: end; }
-  .img-wrap-side:last-child  { justify-self: start; }
+  .img-wrap-side:first-child { justify-self: end; transform: translate(-40px, 235px);}
+  .img-wrap-side:last-child  { justify-self: start; transform: translate(40px, 235px); }
 
   @media (min-width: 480px) { .img-wrap-side { max-width: 100px; } }
   @media (min-width: 640px) { .img-wrap-side { max-width: 140px; } }

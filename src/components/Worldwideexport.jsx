@@ -873,16 +873,11 @@ export default function WorldwideExport() {
         {/* ===================== RIGHT VIDEO ===================== */}
         <div className="wex-visual">
           <div className="wex-gif-card">
-            <video
-              src={EXPORT_VIDEO}
-              className="wex-gif"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-label="Bhavya Fabrics worldwide export"
-            />
+           <img
+  src="/images/nikita-globe-2.webp"
+  alt="Nikita Home Furnishings Worldwide Export"
+  className="wex-gif"
+/>
           </div>
         </div>
 

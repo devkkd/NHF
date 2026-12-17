@@ -340,7 +340,7 @@ export default function CollectionCategory({
             href="/collection"
             className="collection-btn"
           >
-            SEE FULL OUR COLLECTION →
+           Explore Our Collection →
           </Link>
 
         </div>

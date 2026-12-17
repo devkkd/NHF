@@ -872,7 +872,7 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        className={`w-full top-0 left-0 z-50 transition-all duration-300 ${
+        className={`w-full  top-0 left-0 z-50 transition-all duration-300 ${
           isSolid
             ? "fixed shadow-sm"
             : "absolute"
@@ -890,7 +890,7 @@ export default function Header() {
         ================================================== */}
 
         <div
-          className={`w-full px-4 sm:px-6 lg:px-10 py-2.5 sm:py-3 flex items-center justify-between transition-all duration-300 ${
+          className={`w-full px-4 sm:px-6 lg:px-10 pt-5 pb-3 flex items-center justify-between transition-all duration-300 ${
             isSolid
               ? ""
               : "bg-black/20 backdrop-blur-[2px]"
@@ -1058,7 +1058,7 @@ export default function Header() {
             <span
         className={`text-[12px] sm:text-[16px] lg:text-[22px] font-bold tracking-[0.08em] sm:tracking-[0.1em] uppercase transition-colors duration-300 ${
   isSolid
-    ? "text-[#234D35]"
+    ? "text-[#7E8B63]"
     : "text-white"
 }`}
 style={{
@@ -1314,7 +1314,7 @@ style={{
         ================================================== */}
 
         <nav
-          className={`hidden lg:flex w-full items-center justify-center gap-6 xl:gap-8 py-3 px-10 transition-all duration-300 relative ${
+          className={`hidden lg:flex w-full items-center justify-center gap-6 xl:gap-8 pt-[13px] pb-5 px-10 transition-all duration-300 relative ${
             isSolid
               ? ""
               : "bg-black/20 backdrop-blur-[2px]"

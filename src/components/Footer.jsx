@@ -27,6 +27,9 @@ const COMPANY_LINKS = [
     label: "Contact Us",
     href: "/contact",
   },
+];
+
+const POLICY_LINKS = [
   {
     label: "Shipping Policy",
     href: "/shippingPolicy",
@@ -79,7 +82,7 @@ const SOCIALS = [
     src: "/images/footer/instagram.png",
     alt: "Instagram",
     href: "insta: https://www.instagram.com/nikitahomefurnishings_/",
-    
+
   },
   {
     src: "/images/footer/facebook.png",
@@ -270,24 +273,24 @@ function buildDesktopColumns(
           isCategoryHead: true,
         },
 
-       ...parent.children
-  .filter(
-    (child) =>
-      child?.slug
-  )
-  .map((child) => ({
-    label:
-      child.name,
-    href:
-      `/${child.slug}`,
-  })),
+        ...parent.children
+          .filter(
+            (child) =>
+              child?.slug
+          )
+          .map((child) => ({
+            label:
+              child.name,
+            href:
+              `/${child.slug}`,
+          })),
       ];
 
       if (
         current.length > 0 &&
         current.length +
-            items.length >
-          MAX_PER_COL
+        items.length >
+        MAX_PER_COL
       ) {
         cols.push(current);
         current = [];
@@ -381,16 +384,16 @@ export default function Footer() {
             )
               ? result
               : Array.isArray(
-                    result?.data
-                  )
-              ? result.data
-              : Array.isArray(
-                    result?.data
-                      ?.categories
-                  )
-              ? result.data
-                  .categories
-              : [];
+                result?.data
+              )
+                ? result.data
+                : Array.isArray(
+                  result?.data
+                    ?.categories
+                )
+                  ? result.data
+                    .categories
+                  : [];
 
           const normalized =
             normalizeCategoryTree(
@@ -461,28 +464,28 @@ export default function Footer() {
         links:
           children.length > 0
             ? children
-                .filter(
-                  (child) =>
-                    child?.slug
-                )
-                .map(
-  (child) => ({
-    label:
-      child.name,
-    href:
-      `/${child.slug}`,
-  })
-)
-            : [
-                {
+              .filter(
+                (child) =>
+                  child?.slug
+              )
+              .map(
+                (child) => ({
                   label:
-                    parent.name,
+                    child.name,
                   href:
-                    parent.slug
-                      ? `/${parent.slug}`
-                      : "#",
-                },
-              ],
+                    `/${child.slug}`,
+                })
+              )
+            : [
+              {
+                label:
+                  parent.name,
+                href:
+                  parent.slug
+                    ? `/${parent.slug}`
+                    : "#",
+              },
+            ],
       };
     });
 
@@ -686,6 +689,7 @@ export default function Footer() {
         .f-desktop-grid {
           display: flex;
           flex-wrap: wrap;
+          justify-content: space-between;
           gap: 24px 32px;
           align-items: start;
         }
@@ -765,7 +769,7 @@ export default function Footer() {
           }
 
           .f-link {
-            font-size: 12px;
+            font-size: 14px;
           }
 
           .f-mkt-item {
@@ -1006,77 +1010,77 @@ export default function Footer() {
             <div className="f-follow-line" />
           </div>
 
-         <div
-  className="f-socials"
-  style={{
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-    flexShrink: 0,
-  }}
->
-  {SOCIALS.map(
-    ({
-      src,
-      alt,
-      href,
-    }) => {
-      const isInstagram =
-        alt === "Instagram";
-
-      return (
-        <Link
-          key={alt}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={alt}
-          style={{
-            width: isInstagram
-              ? "38px"
-              : "48px",
-            height: isInstagram
-              ? "38px"
-              : "48px",
-            minWidth: isInstagram
-              ? "38px"
-              : "48px",
-            minHeight: isInstagram
-              ? "38px"
-              : "48px",
-            borderRadius: "50%",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          <Image
-            src={src}
-            alt={alt}
-            width={
-              isInstagram
-                ? 38
-                : 48
-            }
-            height={
-              isInstagram
-                ? 38
-                : 48
-            }
+          <div
+            className="f-socials"
             style={{
-              display: "block",
-              objectFit: "contain",
-              width: "100%",
-              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              gap: "14px",
+              flexShrink: 0,
             }}
-          />
-        </Link>
-      );
-    }
-  )}
-</div>
+          >
+            {SOCIALS.map(
+              ({
+                src,
+                alt,
+                href,
+              }) => {
+                const isInstagram =
+                  alt === "Instagram";
+
+                return (
+                  <Link
+                    key={alt}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={alt}
+                    style={{
+                      width: isInstagram
+                        ? "38px"
+                        : "48px",
+                      height: isInstagram
+                        ? "38px"
+                        : "48px",
+                      minWidth: isInstagram
+                        ? "38px"
+                        : "48px",
+                      minHeight: isInstagram
+                        ? "38px"
+                        : "48px",
+                      borderRadius: "50%",
+                      overflow: "hidden",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src={src}
+                      alt={alt}
+                      width={
+                        isInstagram
+                          ? 38
+                          : 48
+                      }
+                      height={
+                        isInstagram
+                          ? 38
+                          : 48
+                      }
+                      style={{
+                        display: "block",
+                        objectFit: "contain",
+                        width: "100%",
+                        height: "100%",
+                      }}
+                    />
+                  </Link>
+                );
+              }
+            )}
+          </div>
         </div>
 
 
@@ -1287,6 +1291,34 @@ export default function Footer() {
 
           <div className="f-desktop-grid">
 
+            <div className="f-col f-company-col" style={{ maxWidth: "250px" }}>
+
+              <span className="f-link f-link-head">
+                Contact
+              </span>
+
+              <a
+                href="mailto:nikitahomefurnishings@yahoo.com"
+                className="f-link"
+              >
+                nikitahomefurnishings@yahoo.com
+              </a>
+
+              <a
+                href="tel:+919460387858"
+                className="f-link"
+              >
+                +91 9460387858 || +91 8887999800
+              </a>
+
+              <span className="f-link">
+                38, Gupta Garden, Govind Nagar West,
+                Behind Hotel Amer City Heritage,
+                Amer Road, Jaipur – 302002, Rajasthan
+              </span>
+
+            </div>
+
             {/* Company column */}
 
             <div className="f-col f-company-col">
@@ -1306,6 +1338,58 @@ export default function Footer() {
                   >
                     {link.label}
                   </Link>
+                )
+              )}
+
+            </div>
+
+
+            {/* Policies column */}
+
+            <div className="f-col f-company-col">
+
+              <span className="f-link f-link-head">
+                Policies
+              </span>
+
+              {POLICY_LINKS.map(
+                (link, index) => (
+                  <Link
+                    key={
+                      `${link.href}-${index}`
+                    }
+                    href={link.href}
+                    className="f-link"
+                  >
+                    {link.label}
+                  </Link>
+                )
+              )}
+
+            </div>
+
+
+            {/* Social column */}
+
+            <div className="f-col f-company-col">
+
+              <span className="f-link f-link-head">
+                Social
+              </span>
+
+              {SOCIALS.map(
+                (social, index) => (
+                  <a
+                    key={
+                      `${social.alt}-${index}`
+                    }
+                    href={social.href.replace(/^insta:\s*/i, "")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="f-link"
+                  >
+                    {social.alt}
+                  </a>
                 )
               )}
 
@@ -1334,11 +1418,10 @@ export default function Footer() {
                         href={
                           item.href
                         }
-                        className={`f-link${
-                          item.isCategoryHead
-                            ? " f-link-head"
-                            : ""
-                        }`}
+                        className={`f-link${item.isCategoryHead
+                          ? " f-link-head"
+                          : ""
+                          }`}
                       >
                         {item.label}
                       </Link>
@@ -1380,88 +1463,6 @@ export default function Footer() {
                 />
               )
             )}
-
-          </div>
-
-        </div>
-
-
-        {/* ── CONTACT ── */}
-
-        <div className="f-contact f-pad">
-
-          <div>
-
-            <p
-              style={{
-                fontFamily:
-                  "'Mona Sans',sans-serif",
-                fontWeight: 700,
-                fontSize:
-                  "14px",
-                color:
-                  "#0E0E0E",
-                margin:
-                  "0 0 4px 0",
-              }}
-            >
-              Contact Us
-            </p>
-
-            <p
-              style={{
-                fontFamily:
-                  "'Mona Sans',sans-serif",
-                fontSize:
-                  "14px",
-                color:
-                  "#0E0E0E",
-                margin: 0,
-              }}
-            >
-              38, Gupta Garden, Govind Nagar West,
-              Behind Hotel Amer City Heritage,
-              <br />
-              Amer Road, Jaipur – 302002, Rajasthan
-            </p>
-
-          </div>
-
-          <div className="f-contact-right">
-
-            <a
-              href="tel:+919460387858"
-              className="f-link"
-              style={{
-                fontWeight: 700,
-                fontSize:
-                  "14px",
-              }}
-            >
-              +91 9460387858 || +91 8887999800
-            </a>
-
-            <span
-              className="f-contact-sep"
-              style={{
-                color:
-                  "#C4C3B2",
-              }}
-            >
-              |
-            </span>
-
-            <a
-              href="mailto:nikitahomefurnishings@yahoo.com"
-              className="f-link"
-              style={{
-                fontWeight: 700,
-                fontSize:
-                  "14px",
-              }}
-            >
-              nikitahomefurnishings@yahoo.com
-            </a>
 
           </div>
 
@@ -1516,7 +1517,8 @@ export default function Footer() {
                 "#7B7F5C",
               letterSpacing:
                 "0.04em",
-            }}
+
+            }} hidden
           >
             Crafted by{" "}
             <a

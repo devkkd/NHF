@@ -65,10 +65,10 @@ export default function ShippingPolicy() {
         </div>
 
 
-        <div className="divider" />
+        <div className="divider hidden" />
 
 
-        <div className="policy-column">
+        <div className="policy-column hidden">
           <h3 className="section-heading">
             Domestic Shipping
           </h3>
@@ -363,7 +363,7 @@ export default function ShippingPolicy() {
 
         .policy-grid {
           display: grid;
-          grid-template-columns: 1fr 1px 1fr;
+          grid-template-columns: 1fr;
           gap: 60px;
           margin-bottom: 80px;
         }

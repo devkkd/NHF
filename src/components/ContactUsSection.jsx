@@ -132,20 +132,39 @@ export default function ContactUsSection() {
             There&apos;s always a pot of chai on.
           </p>
 
-          <button className="primary-btn">
-            BOOK A STUDIO VISIT →
-          </button>
+          <a
+            href="https://www.google.com/maps/place/Nikita+Home+Furnishings/@26.9401289,75.8338957,17z/data=!3m1!4b1!4m6!3m5!1s0x396db13bf9c9e057:0x82ceb709fb7f2e13!8m2!3d26.9401289!4d75.8364706!16s%2Fg%2F11b6j6d5y0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="primary-btn"
+            style={{
+              display: "inline-block",
+              textDecoration: "none",
+              minWidth: "auto",
+              padding: "14px 32px",
+            }}
+          >
+            VISIT →
+          </a>
         </div>
 
         {/* Clickable Map */}
 
         <div className="map-wrap">
   <iframe
-    src="https://www.google.com/maps?q=38,Gupta%20Garden,Govind%20Nagar%20West,Amer%20Road,Jaipur,Rajasthan%20302002&output=embed"
+   src="https://www.google.com/maps?q=26.9401289,75.8364706&z=17&output=embed"
     loading="lazy"
     allowFullScreen
     referrerPolicy="no-referrer-when-downgrade"
   />
+  <a
+    href="https://www.google.com/maps/place/Nikita+Home+Furnishings/@26.9401289,75.8338957,17z/data=!3m1!4b1!4m6!3m5!1s0x396db13bf9c9e057:0x82ceb709fb7f2e13!8m2!3d26.9401289!4d75.8364706!16s%2Fg%2F11b6j6d5y0"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="open-map-btn"
+  >
+    Open in Maps ↗
+  </a>
 </div>
 
       </div>
@@ -255,6 +274,26 @@ export default function ContactUsSection() {
   width: 100%;
   height: 100%;
   border: none;
+}
+
+.open-map-btn {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  background: #234D35;
+  color: #FDFFF1;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  transition: background 0.2s ease;
+}
+
+.open-map-btn:hover {
+  background: #1a3a28;
 }
         @media (max-width: 991px) {
           .contact-grid {
